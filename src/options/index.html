@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google 圖片搜尋 - 設定</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>⚙️ 設定</h1>
+
+    <section class="setting-group">
+      <h2>開啟方式</h2>
+      <div class="radio-group" role="radiogroup" aria-labelledby="open-mode-label">
+        <label class="radio-option">
+          <input type="radio" name="openMode" value="all">
+          <span class="radio-label">顯示所有選項</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="openMode" value="newTab">
+          <span class="radio-label">只在新分頁開啟</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="openMode" value="sidePanel">
+          <span class="radio-label">只在側邊欄開啟</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="openMode" value="currentTab">
+          <span class="radio-label">只在當前頁面開啟</span>
+        </label>
+      </div>
+    </section>
+
+    <div class="info-box">
+      <p>💡 側邊欄使用 Bing 圖片搜尋（因為 Google 不允許嵌入），可點擊右上角按鈕開啟 Google。</p>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="save-btn" class="btn btn-primary">儲存</button>
+      <span id="status" class="status" aria-live="polite"></span>
+    </div>
+  </main>
+
+  <script src="main.js"></script>
+</body>
+</html>

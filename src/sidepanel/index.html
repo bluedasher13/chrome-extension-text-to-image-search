@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google 圖片搜尋</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="search-box">
+      <input 
+        type="text" 
+        id="search-input" 
+        placeholder="搜尋圖片..."
+        autocomplete="off"
+      >
+      <button id="search-btn" class="search-btn" aria-label="搜尋">
+        🔍
+      </button>
+    </div>
+    <button id="open-tab-btn" class="icon-btn" aria-label="在新分頁開啟" title="在新分頁開啟">
+      ↗
+    </button>
+  </header>
+
+  <main class="content">
+    <iframe 
+      id="result-frame" 
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+    ></iframe>
+    <div id="placeholder" class="placeholder">
+      <p>🖼️</p>
+      <p>選取文字後右鍵搜尋圖片</p>
+    </div>
+  </main>
+
+  <script src="main.js"></script>
+</body>
+</html>

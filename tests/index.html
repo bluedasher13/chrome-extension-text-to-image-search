@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>Unit Tests - Google Image Search Extension</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', monospace;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #1a1a1a;
+      color: #e0e0e0;
+    }
+    h1 { color: #fff; margin-bottom: 24px; }
+    h2 { color: #888; font-size: 14px; margin: 24px 0 12px; }
+    .test { padding: 8px 12px; margin: 4px 0; border-radius: 4px; }
+    .pass { background: #1b4332; color: #95d5b2; }
+    .fail { background: #5c1a1a; color: #f8a5a5; }
+    .summary {
+      margin-top: 24px;
+      padding: 16px;
+      background: #2a2a2a;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧪 Unit Tests</h1>
+  <div id="results"></div>
+  <div id="summary" class="summary"></div>
+
+  <script type="module">
+    // --- 簡易測試框架 ---
+    const results = { pass: 0, fail: 0 };
+    const container = document.getElementById('results');
+
+    function test(name, fn) {
+      const div = document.createElement('div');
+      div.className = 'test';
+      try {
+        fn();
+        div.className += ' pass';
+        div.textContent = `✓ ${name}`;
+        results.pass++;
+      } catch (e) {
+        div.className += ' fail';
+        div.textContent = `✗ ${name}: ${e.message}`;
+        results.fail++;
+      }
+      container.appendChild(div);
+    }
+
+    function assertEqual(actual, expected, msg = '') {
+      if (actual !== expected) {
+        throw new Error(`${msg} Expected "${expected}", got "${actual}"`);
+      }
+    }
+
+    function assertTrue(value, msg = '') {
+      if (!value) {
+        throw new Error(msg || 'Expected true');
+      }
+    }
+
+    function assertFalse(value, msg = '') {
+      if (value) {
+        throw new Error(msg || 'Expected false');
+      }
+    }
+
+    function section(name) {
+      const h2 = document.createElement('h2');
+      h2.textContent = name;
+      container.appendChild(h2);
+    }
+
+    // --- 載入模組 ---
+    import { buildSearchUrl, isValidQuery } from '../src/lib/url-builder.js';
+    import { resolveOpenAction, getAllMenuIds } from '../src/lib/context-menu.js';
+    import { isValidOpenMode } from '../src/lib/storage.js';
+    import { OpenMode, MenuId, GOOGLE_IMAGE_SEARCH_URL } from '../src/lib/constants.js';
+
+    // --- url-builder.js 測試 ---
+    section('url-builder.js');
+
+    test('buildSearchUrl: 正常關鍵字', () => {
+      const url = buildSearchUrl('貓咪');
+      assertEqual(url, `${GOOGLE_IMAGE_SEARCH_URL}${encodeURIComponent('貓咪')}`);
+    });
+
+    test('buildSearchUrl: 含空白的關鍵字', () => {
+      const url = buildSearchUrl('cute cat');
+      assertTrue(url.includes('cute%20cat'));
+    });
+
+    test('buildSearchUrl: 前後空白應被 trim', () => {
+      const url = buildSearchUrl('  test  ');
+      assertTrue(url.endsWith('test'));
+    });
+
+    test('buildSearchUrl: 空字串回傳空字串', () => {
+      assertEqual(buildSearchUrl(''), '');
+    });
+
+    test('buildSearchUrl: 純空白回傳空字串', () => {
+      assertEqual(buildSearchUrl('   '), '');
+    });
+
+    test('buildSearchUrl: null 回傳空字串', () => {
+      assertEqual(buildSearchUrl(null), '');
+    });
+
+    test('buildSearchUrl: undefined 回傳空字串', () => {
+      assertEqual(buildSearchUrl(undefined), '');
+    });
+
+    test('isValidQuery: 有效關鍵字', () => {
+      assertTrue(isValidQuery('test'));
+    });
+
+    test('isValidQuery: 空字串無效', () => {
+      assertFalse(isValidQuery(''));
+    });
+
+    test('isValidQuery: 純空白無效', () => {
+      assertFalse(isValidQuery('   '));
+    });
+
+    test('isValidQuery: null 無效', () => {
+      assertFalse(isValidQuery(null));
+    });
+
+    test('isValidQuery: 數字無效', () => {
+      assertFalse(isValidQuery(123));
+    });
+
+    // --- context-menu.js 測試 ---
+    section('context-menu.js');
+
+    test('resolveOpenAction: NEW_TAB 選單 → newTab', () => {
+      assertEqual(resolveOpenAction(MenuId.NEW_TAB, OpenMode.ALL), 'newTab');
+    });
+
+    test('resolveOpenAction: CURRENT_TAB 選單 → currentTab', () => {
+      assertEqual(resolveOpenAction(MenuId.CURRENT_TAB, OpenMode.ALL), 'currentTab');
+    });
+
+    test('resolveOpenAction: SIDE_PANEL 選單 → sidePanel', () => {
+      assertEqual(resolveOpenAction(MenuId.SIDE_PANEL, OpenMode.ALL), 'sidePanel');
+    });
+
+    test('resolveOpenAction: SINGLE + newTab 模式 → newTab', () => {
+      assertEqual(resolveOpenAction(MenuId.SINGLE, OpenMode.NEW_TAB), 'newTab');
+    });
+
+    test('resolveOpenAction: SINGLE + currentTab 模式 → currentTab', () => {
+      assertEqual(resolveOpenAction(MenuId.SINGLE, OpenMode.CURRENT_TAB), 'currentTab');
+    });
+
+    test('resolveOpenAction: SINGLE + sidePanel 模式 → sidePanel', () => {
+      assertEqual(resolveOpenAction(MenuId.SINGLE, OpenMode.SIDE_PANEL), 'sidePanel');
+    });
+
+    test('getAllMenuIds: 回傳所有選單 ID', () => {
+      const ids = getAllMenuIds();
+      assertEqual(ids.length, 4);
+      assertTrue(ids.includes(MenuId.NEW_TAB));
+      assertTrue(ids.includes(MenuId.CURRENT_TAB));
+      assertTrue(ids.includes(MenuId.SIDE_PANEL));
+      assertTrue(ids.includes(MenuId.SINGLE));
+    });
+
+    // --- storage.js 測試 ---
+    section('storage.js');
+
+    test('isValidOpenMode: "all" 有效', () => {
+      assertTrue(isValidOpenMode(OpenMode.ALL));
+    });
+
+    test('isValidOpenMode: "newTab" 有效', () => {
+      assertTrue(isValidOpenMode(OpenMode.NEW_TAB));
+    });
+
+    test('isValidOpenMode: "currentTab" 有效', () => {
+      assertTrue(isValidOpenMode(OpenMode.CURRENT_TAB));
+    });
+
+    test('isValidOpenMode: "sidePanel" 有效', () => {
+      assertTrue(isValidOpenMode(OpenMode.SIDE_PANEL));
+    });
+
+    test('isValidOpenMode: 無效值', () => {
+      assertFalse(isValidOpenMode('invalid'));
+    });
+
+    test('isValidOpenMode: 空字串無效', () => {
+      assertFalse(isValidOpenMode(''));
+    });
+
+    // --- constants.js 測試 ---
+    section('constants.js');
+
+    test('OpenMode 為 frozen object', () => {
+      assertTrue(Object.isFrozen(OpenMode));
+    });
+
+    test('MenuId 為 frozen object', () => {
+      assertTrue(Object.isFrozen(MenuId));
+    });
+
+    test('OpenMode 包含 4 種模式', () => {
+      assertEqual(Object.keys(OpenMode).length, 4);
+    });
+
+    test('GOOGLE_IMAGE_SEARCH_URL 格式正確', () => {
+      assertTrue(GOOGLE_IMAGE_SEARCH_URL.startsWith('https://'));
+      assertTrue(GOOGLE_IMAGE_SEARCH_URL.includes('tbm=isch'));
+    });
+
+    // --- 顯示摘要 ---
+    const summary = document.getElementById('summary');
+    const total = results.pass + results.fail;
+    const status = results.fail === 0 ? '✅ All tests passed!' : '❌ Some tests failed';
+    summary.innerHTML = `
+      <strong>${status}</strong><br>
+      Passed: ${results.pass} / ${total}
+    `;
+    summary.style.borderLeft = results.fail === 0 
+      ? '4px solid #34a853' 
+      : '4px solid #ea4335';
+  </script>
+</body>
+</html>
